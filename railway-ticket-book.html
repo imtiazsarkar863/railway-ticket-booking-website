@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Ticket Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        .ticket {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            display: none;
+        }
+        .ticket h2 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .payment {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            display: none;
+        }
+        .payment h2 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .success {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            color: #155724;
+            display: none;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Railway Ticket Generator</h1>
+        <form id="ticketForm">
+            <label for="name">Enter Your Name:</label>
+            <input type="text" id="name" required>
+
+            <label for="trainName">Enter Train Name:</label>
+            <input type="text" id="trainName" required>
+
+            <label for="startStation">Select Starting Station:</label>
+            <select id="startStation" required>
+                <option value="">--Choose Starting Station--</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Kolkata">Kolkata</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Pune">Pune</option>
+                <option value="Ahmedabad">Ahmedabad</option>
+                <option value="Hyderabad">Hyderabad</option>
+            </select>
+
+            <label for="destStation">Select Destination:</label>
+            <select id="destStation" required>
+                <option value="">--Choose Destination--</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Kolkata">Kolkata</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Pune">Pune</option>
+                <option value="Ahmedabad">Ahmedabad</option>
+                <option value="Hyderabad">Hyderabad</option>
+            </select>
+
+            <label for="coach">Select Coach:</label>
+            <select id="coach" required>
+                <option value="">--Choose Coach--</option>
+                <option value="first_ac">First AC</option>
+                <option value="second_ac">Second AC</option>
+                <option value="third_ac">Third AC</option>
+                <option value="sleeper">Sleeper</option>
+                <option value="general">General</option>
+            </select>
+
+            <label for="amount">Enter Amount for Ticket:</label>
+            <input type="number" id="amount" min="0" step="0.01" required>
+
+            <label for="mobile">Enter Mobile Number:</label>
+            <input type="tel" id="mobile" pattern="[0-9]{10}" required>
+
+            <button type="submit">Generate Ticket</button>
+        </form>
+        <div id="error" class="error"></div>
+        <div id="ticket" class="ticket">
+            <h2>Here is your ticket:</h2>
+            <p><strong>NAME:</strong> <span id="displayName"></span></p>
+            <p><strong>TRAIN NAME:</strong> <span id="displayTrain"></span></p>
+            <p><strong>STARTING STATION:</strong> <span id="displayStart"></span></p>
+            <p><strong>DESTINATION:</strong> <span id="displayDest"></span></p>
+            <p><strong>COACH:</strong> <span id="displayCoach"></span></p>
+            <p><strong>MOBILE NUMBER:</strong> <span id="displayMobile"></span></p>
+            <p><strong>BASE AMOUNT:</strong> ₹<span id="displayAmount"></span></p>
+            <p><strong>TOTAL AMOUNT (with GST):</strong> ₹<span id="displayTotal"></span></p>
+            <button id="payButton">Proceed to Payment</button>
+        </div>
+        <div id="payment" class="payment">
+            <h2>Payment Details</h2>
+            <form id="paymentForm">
+                <label for="cardNumber">Card Number (16 digits):</label>
+                <input type="text" id="cardNumber" pattern="[0-9]{16}" required>
+
+                <label for="expiry">Expiry Date (MM/YY):</label>
+                <input type="text" id="expiry" pattern="(0[1-9]|1[0-2])\/[0-9]{2}" placeholder="MM/YY" required>
+
+                <label for="cvv">CVV (3 digits):</label>
+                <input type="text" id="cvv" pattern="[0-9]{3}" required>
+
+                <button type="submit">Pay Now</button>
+            </form>
+            <div id="paymentError" class="error"></div>
+        </div>
+        <div id="success" class="success">
+            <h2>Payment Successful!</h2>
+            <p>Your ticket has been booked. Confirmation ID: <strong>TICKET-12345</strong></p>
+            <p>You will receive an SMS confirmation shortly.</p>
+        </div>
+    </div>
+
+    <script>
+        const gstRate = 0.05; // 5% GST
+
+        document.getElementById('ticketForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent form submission
+
+            // Get values
+            const name = document.getElementById('name').value.trim();
+            const trainName = document.getElementById('trainName').value.trim();
+            const startStation = document.getElementById('startStation').value;
+            const destStation = document.getElementById('destStation').value;
+            const coach = document.getElementById('coach').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const mobile = document.getElementById('mobile').value.trim();
+
+            // Clear previous error
+            document.getElementById('error').textContent = '';
+
+            // Validation
+            if (!name || !trainName || !startStation || !destStation || startStation === destStation || !coach || isNaN(amount) || amount < 0 || !mobile || mobile.length !== 10 || isNaN(mobile)) {
+                document.getElementById('error').textContent = 'Please fill all fields correctly. Train name is required. Starting and destination stations must be different. Mobile must be 10 digits.';
+                return;
+            }
+
+            // Calculate total based on coach
+            let totalAmt = amount;
+            switch (coach) {
+                case 'first_ac':
+                    totalAmt += 225;
+                    break;
+                case 'second_ac':
+                    totalAmt += 135;
+                    break;
+                case 'third_ac':
+                    totalAmt += 85;
+                    break;
+                case 'sleeper':
+                    totalAmt += 35;
+                    break;
+                case 'general':
+                    totalAmt += 25;
+                    break;
+                default:
+                    break;
+            }
+
+            // Add GST
+            const gstAmount = totalAmt * gstRate;
+            const finalTotal = totalAmt + gstAmount;
+
+            // Display ticket
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('displayTrain').textContent = trainName;
+            document.getElementById('displayStart').textContent = startStation;
+            document.getElementById('displayDest').textContent = destStation;
+            document.getElementById('displayCoach').textContent = coach.replace('_', ' ').toUpperCase();
+            document.getElementById('displayMobile').textContent = mobile;
+            document.getElementById('displayAmount').textContent = amount.toFixed(2);
+            document.getElementById('displayTotal').textContent = finalTotal.toFixed(2);
+            document.getElementById('ticket').style.display = 'block';
+
+            // Hide payment and success if previously shown
+            document.getElementById('payment').style.display = 'none';
+            document.getElementById('success').style.display = 'none';
+        });
+
+        // Handle Proceed to Payment button
+        document.getElementById('payButton').addEventListener('click', function() {
+            document.getElementById('payment').style.display = 'block';
+            document.getElementById('success').style.display = 'none';
+        });
+
+        // Handle Payment Form Submission
+        document.getElementById('paymentForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const cardNumber = document.getElementById('cardNumber').value.trim();
+            const expiry = document.getElementById('expiry').value.trim();
+            const cvv = document.getElementById('cvv').value.trim();
+
+            // Clear error
+            document.getElementById('paymentError').textContent = '';
+
+            // Basic validation (fake)
+            if (cardNumber.length !== 16 || !/^\d+$/.test(cardNumber)) {
+                document.getElementById('paymentError').textContent = 'Invalid card number.';
+                return;
+            }
+            if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
+                document.getElementById('paymentError').textContent = 'Invalid expiry date.';
+                return;
+            }
+            if (cvv.length !== 3 || !/^\d+$/.test(cvv)) {
+                document.getElementById('paymentError').textContent = 'Invalid CVV.';
+                return;
+            }
+
+            // Simulate payment success
+            document.getElementById('payment').style.display = 'none';
+            document.getElementById('success').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
